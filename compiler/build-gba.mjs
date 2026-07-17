@@ -56,14 +56,31 @@ export async function buildGba(entryPy, outPath, opts = {}) {
   // indexes them. No images -> the built-in alien fallback.
   const entryDir = path.dirname(path.resolve(entryPy));
   if (res.images && res.images.length) {
-    // Bake the loaded PNGs into the sprite sheet (cell order = load order),
-    // using the same PNG->4bpp path (block-reordered for OBJ_1D) the runtime's
-    // gba_spr() reads. v1 supports a single sheet PNG that holds the cells; the
-    // first image's file IS the sheet (a strip of 16x16 frames), which covers
-    // the common load-one-spritesheet case.
-    const first = res.images[0];
-    const bytes = await readFile(path.join(entryDir, first.path));
-    headers["gba_assets.h"] = sheetAssetsHeader(bytes, first.path, "sheet");
+    // Pack every loaded PNG into ONE sprite sheet, in cell (load) order. Each
+    // 16x16 image is a sprite block (4 tiles = 32 words, block-reordered for
+    // OBJ_1D); gba_spr(cell,...) uses cell as the sprite-block index. The first
+    // image's palette drives the shared OBJ palbank. Deduped by path so loading
+    // the same file twice doesn't double-bake.
+    const seen = new Map();
+    const words = [];
+    let pal = null;
+    for (const img of res.images) {
+      let w = seen.get(img.path);
+      if (!w) {
+        const s = pngToSheet(await readFile(path.join(entryDir, img.path)));
+        if (!pal) pal = s.pal;
+        w = Array.from(s.words);
+        seen.set(img.path, w);
+      }
+      words.push(...w);
+    }
+    let h = "// pycretro sprite sheet: packed from pygame.image.load() calls\n";
+    h += "#ifndef GBA_ASSETS_H\n#define GBA_ASSETS_H\n";
+    h += `static const unsigned int sheet_tiles[${words.length}] = {${words.map((x) => x >>> 0).join(",")}};\n`;
+    h += `static const unsigned short sheet_pal[16] = {${Array.from(pal).join(",")}};\n`;
+    h += "#define GBA_SHEET_TILES sheet_tiles\n#define GBA_SHEET_TILES_WORDS " + words.length + "\n";
+    h += "#define GBA_SHEET_PAL sheet_pal\n#define GBA_SHEET_HAS_PAL 1\n#endif\n";
+    headers["gba_assets.h"] = h;
   } else {
     headers["gba_assets.h"] = alienAssetsHeader();
   }
