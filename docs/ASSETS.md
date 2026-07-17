@@ -55,9 +55,11 @@ is a planned addition. (This is documented rather than hidden on purpose.)
 
 ## Colors (no image involved)
 
-`(r, g, b)` tuples in `screen.fill(...)` and the draw calls quantize at
-compile time to the nearest of the 16 PICO-8 palette colors; plain integers
-0-15 are PICO-8 indices directly (0 black, 1 dark blue, 7 white, 8 red,
+The GBA hardware is 15-bit color (32,768 colors), but this SDK's runtime
+draws from a fixed 16-color program palette (the PICO-8 16) plus each
+image's own 16-color palette. So `(r, g, b)` tuples quantize at compile
+time to the nearest of the 16 program-palette colors; plain integers 0-15
+are PICO-8 indices directly (0 black, 1 dark blue, 7 white, 8 red,
 10 yellow, 11 green, 12 blue, 14 pink).
 
 ## Quick reference
