@@ -20,7 +20,7 @@ const SDK_DIR = path.resolve(__dirname, "..", "gba-sdk");
 // api + math + text + the pycretro shims; the asset/sound/fx units join in M2).
 const RUNTIME_C = ["gba_api.c", "gba_math.c", "gba_text.c", "gba_bg.c", "gba_fx.c",
                    "gba_mode7.c", "gba_win.c", "gba_anim.c", "gba_hw.c", "gba_more.c",
-                   "gba_sound.c", "gba_pycretro.c"];
+                   "gba_pycretro.c"];  // gba_sound.c added only when audio is used
 const RUNTIME_H = ["gba_api.h", "gba_math.h", "gba_pycretro.h", "alien_sprite.h",
                    "gba_sintab.h", "gba_atantab.h", "gba_font.h"];
 
@@ -40,14 +40,17 @@ export async function buildGba(entryPy, outPath, opts = {}) {
     throw new Error(msg);
   }
 
+  const wantsAudio = /\bgba_music\b|\bgba_sfx\b/.test(res.c);
+
   const sources = { "main.c": res.c };
   for (const f of RUNTIME_C) sources[f] = await rd(f);
+  if (wantsAudio) sources["gba_sound.c"] = await rd("gba_sound.c");
   const headers = {};
   for (const h of RUNTIME_H) headers[h] = await rd(h);
 
   // per-build feature-flag header (every TU includes gba_api.h -> gba_config.h).
-  // M0: no sound, no sheet asset - the runtime's built-in fallbacks apply.
-  headers["gba_config.h"] = "#ifndef GBA_CONFIG_H\n#define GBA_CONFIG_H\n#endif\n";
+  // GBA_HAVE_SOUND gates the maxmod code in gba_api.c + gba_sound.c.
+  headers["gba_config.h"] = `#ifndef GBA_CONFIG_H\n#define GBA_CONFIG_H\n${wantsAudio ? "#define GBA_HAVE_SOUND 1\n" : ""}#endif\n`;
   // Sheet asset: bake the images the program loads (pygame.image.load) into the
   // sprite sheet, in cell order. Concatenate their tiles so gba_spr(cell, ...)
   // indexes them. No images -> the built-in alien fallback.
@@ -72,7 +75,6 @@ export async function buildGba(entryPy, outPath, opts = {}) {
   // No music -> the default CC0 chiptune soundbank so music(0) works out of box.
   const binaryIncludes = {};
   let maxmod = false;
-  const wantsAudio = /\bgba_music\b|\bgba_sfx\b/.test(res.c);
   if (wantsAudio) {
     maxmod = true;
     if ((res.music ?? []).length) {
