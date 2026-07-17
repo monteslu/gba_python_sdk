@@ -1,3 +1,5 @@
 node_modules/
 game.gba
 *.gba
+examples/**/build/
+examples/**/.pycretro_sheet.gtg
