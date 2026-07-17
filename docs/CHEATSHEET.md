@@ -1,7 +1,10 @@
 # gbapy cheatsheet (Game Boy Advance, ARM)
 
-Screen: **240x160**. Numbers are 16.16 fixed point. See SPEC in the pycretro
-package and DIFFERENCES.md for the full contract.
+**Native resolution: 240 x 160** — `pygame.display.set_mode((240, 160))` must
+use exactly this. Draw and sprites cover the whole screen.
+
+Numbers are 16.16 fixed point. Colors are PICO-8 indices 0-15. See the pycretro
+SPEC and DIFFERENCES.md for the full contract.
 
 ## Program shape
 ```python

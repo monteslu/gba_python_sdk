@@ -5,6 +5,11 @@ Your code runs as native ARM, not on a Python interpreter, so some Python you
 know isn't available. Every unsupported feature is a compile error that tells
 you what to write instead. This page explains the why.
 
+## Native resolution: 240 x 160
+
+`pygame.display.set_mode((240, 160))` **must** use exactly this — the GBA
+screen is a fixed size. Draw and sprites cover the whole screen.
+
 ## Numbers are 16.16 fixed point
 
 There are no big integers and no IEEE floats. A number is either a machine

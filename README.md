@@ -1,32 +1,77 @@
 # gbapy
 
 Write **Game Boy Advance** games in a pygame-flavored **Python** that compiles
-to native ARM. Part of the pycretro console-Python family (with mdpy for
-Genesis and gtpy for GameTank).
+to native ARM. Part of the pycretro console-Python family (with **mdpy** for
+Sega Genesis and **gtpy** for the GameTank).
+
+**Native resolution: 240 × 160.** Colors are PICO-8-style indices 0–15
+(0 black, 1 dark blue, 7 white, 10 yellow, 14 pink). Numbers are 16.16 fixed
+point. Familiar, not compatible — see `DIFFERENCES.md`.
+
+![gbapy hello](docs/img/hello.png)
+
+## Your first game
 
 ```python
 import pygame
 
 pygame.init()
-screen = pygame.display.set_mode((240, 160))
+screen = pygame.display.set_mode((240, 160))   # MUST be 240x160 (native)
 clock = pygame.time.Clock()
 
-x = 100
 running = True
 while running:
-    if btn(1): x += 2
-    cls(1)
-    rectfill(x, 80, x + 16, 96, 10)
-    clock.tick(60)
+    cls(1)                              # dark blue background
+    print("hello python", 92, 24, 14)   # pink text
+    circfill(120, 92, 44, 10)           # a big yellow circle
+    clock.tick(60)                       # the vblank wait — paces to 60 fps
 ```
 
 ```sh
 gbapy build examples/hello/main.py -o hello.gba
-gbapy run examples/hello/main.py
+gbapy run   examples/hello/main.py     # opens an mGBA window
 ```
 
-No toolchain to install: `npm install` brings the ARM gcc + libtonc WASM
-toolchain and the mGBA core. The compiler front-end is `pycretro`.
+`npm install` brings the whole ARM gcc + libtonc WASM toolchain and the mGBA
+core — nothing else to install. The compiler front-end is the `pycretro`
+package.
 
-Familiar, not compatible — see `DIFFERENCES.md` (what pygame surface exists
-and why). Status: early bring-up (0.0.x).
+## More examples
+
+![font rendering](docs/img/font.png)
+*font.render + f-strings (examples/font)*
+
+![sprite.Group starfield](docs/img/stars.png)
+*a falling starfield built with sprite.Group (examples/stars)*
+
+## What you can do
+
+- **Draw:** `cls`, `screen.fill((r,g,b))`, `rectfill/rect/circfill/circ/line/
+  pset`, `print(text, x, y, color)` (f-strings work).
+- **Sprites:** `img = pygame.image.load("hero.png")` then
+  `screen.blit(img, (x, y))` — a real hardware OAM sprite. Sprites are 16×16;
+  128 on screen at once.
+- **Input:** `keys = pygame.key.get_pressed()` then
+  `keys[pygame.K_LEFT / K_RIGHT / K_UP / K_DOWN / K_z / K_x / K_RETURN]`.
+- **Rects:** `pygame.Rect(x, y, w, h)` with `.colliderect()`, `.collidepoint()`,
+  anchors (`.centerx`, `.right`, …).
+- **Classes & groups:** `class Player(pygame.sprite.Sprite)`, and fixed-capacity
+  `pygame.sprite.Group(Player, 32)` pools with `add/update/draw`.
+- **Audio:** `pygame.mixer.music.play(-1)` (built-in chiptune, or load a `.xm`),
+  `pygame.mixer.Sound("blip.wav").play()`.
+- **Fonts:** `font = pygame.font.Font(None, 8)`, `font.render(text, True, color)`,
+  then `screen.blit(surf, pos)`.
+
+## Examples
+
+`examples/`: hello, player, move, sprite, twosprites, collide, comp, stars,
+music, font. Build any with `gbapy build examples/<name>/main.py`.
+
+See `docs/CHEATSHEET.md` for the full API and `DIFFERENCES.md` for how this
+differs from desktop Python/pygame.
+
+---
+*Screenshots are the raw framebuffer at 3× integer scale (pixel-perfect
+native). Note: GBA pixels display at the hardware's native aspect on real
+hardware; these images preserve exact pixels rather than resampling to a TV
+aspect.*
