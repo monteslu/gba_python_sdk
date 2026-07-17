@@ -68,8 +68,9 @@ package.
   anchors (`.centerx`, `.right`, …).
 - **Classes & groups:** `class Player(pygame.sprite.Sprite)`, and fixed-capacity
   `pygame.sprite.Group(Player, 32)` pools with `add/update/draw`.
-- **Audio:** `pygame.mixer.music.play(-1)` (built-in chiptune, or load a `.xm`),
-  `pygame.mixer.Sound("blip.wav").play()`.
+- **Audio:** `pygame.mixer.music.play(-1)` (built-in chiptune, or load a
+  `.xm`/`.mod`/`.it`/`.s3m`). `mixer.Sound` compiles but `.wav` baking isn't
+  wired yet - see `docs/ASSETS.md`.
 - **Fonts:** `font = pygame.font.Font(None, 8)`, `font.render(text, True, color)`,
   then `screen.blit(surf, pos)`.
 
@@ -78,8 +79,8 @@ package.
 `examples/`: hello, player, move, sprite, twosprites, collide, comp, stars,
 music, font. Build any with `gbapython build examples/<name>/main.py`.
 
-See `docs/CHEATSHEET.md` for the full API and `DIFFERENCES.md` for how this
-differs from desktop Python/pygame.
+See `docs/CHEATSHEET.md` for the full API, `docs/ASSETS.md` for image/music
+formats, and `DIFFERENCES.md` for how this differs from desktop Python/pygame.
 
 ---
 *Screenshots are the raw framebuffer at 3× integer scale (pixel-perfect
