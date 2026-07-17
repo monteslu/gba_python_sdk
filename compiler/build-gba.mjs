@@ -20,7 +20,7 @@ const SDK_DIR = path.resolve(__dirname, "..", "gba-sdk");
 // api + math + text + the pycretro shims; the asset/sound/fx units join in M2).
 const RUNTIME_C = ["gba_api.c", "gba_math.c", "gba_text.c", "gba_bg.c", "gba_fx.c",
                    "gba_mode7.c", "gba_win.c", "gba_anim.c", "gba_hw.c", "gba_more.c",
-                   "gba_pycretro.c"];
+                   "gba_sound.c", "gba_pycretro.c"];
 const RUNTIME_H = ["gba_api.h", "gba_math.h", "gba_pycretro.h", "alien_sprite.h",
                    "gba_sintab.h", "gba_atantab.h", "gba_font.h"];
 
@@ -67,8 +67,27 @@ export async function buildGba(entryPy, outPath, opts = {}) {
   headers["gba_map_asset.h"] = mapStubHeader();
   headers["gba_mode7_asset.h"] = mode7StubHeader();
 
+  // Audio: bake the mixer.music modules (.xm/.mod/.it/.s3m) into a maxmod
+  // soundbank; music(n) plays module n. mixer.Sound samples ride the same bank.
+  // No music -> the default CC0 chiptune soundbank so music(0) works out of box.
+  const binaryIncludes = {};
+  let maxmod = false;
+  const wantsAudio = /\bgba_music\b|\bgba_sfx\b/.test(res.c);
+  if (wantsAudio) {
+    maxmod = true;
+    if ((res.music ?? []).length) {
+      const { buildSoundbank } = await import("./soundbank.mjs");
+      const modules = [];
+      for (const m of res.music) modules.push({ name: m.path, bytes: new Uint8Array(await readFile(path.join(entryDir, m.path))) });
+      binaryIncludes["soundbank.bin"] = buildSoundbank(modules);
+    } else {
+      // default CC0 chiptune soundbank so music(0) Just Works
+      binaryIncludes["soundbank.bin"] = new Uint8Array(await readFile(path.resolve(__dirname, "..", "assets", "soundbank.bin")));
+    }
+  }
+
   const { buildGbaC, parseBuildLog } = await import("romdev-platform-gba");
-  const r = await buildGbaC({ sources, headers, binaryIncludes: {}, runtime: "libtonc", maxmod: false });
+  const r = await buildGbaC({ sources, headers, binaryIncludes, runtime: "libtonc", maxmod });
   const log = (r.log || "").slice(-4000);
   if (!r.ok || !r.binary) {
     const issues = parseBuildLog?.(r.log || "") ?? [];
