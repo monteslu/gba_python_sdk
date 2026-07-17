@@ -1,0 +1,26 @@
+{
+  "name": "gbapy",
+  "version": "0.0.1",
+  "description": "Write Game Boy Advance games in a pygame-flavored Python that compiles to native ARM. Part of the pycretro console-Python family.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Luis Montes",
+  "engines": { "node": ">=24" },
+  "bin": { "gbapy": "bin/gbapy.js" },
+  "exports": {
+    "./build": "./compiler/build-gba.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": ["bin", "compiler", "gba-sdk", "assets", "examples", "docs", "README.md", "LICENSE"],
+  "scripts": {
+    "test": "node --test 'test/**/*.test.js'"
+  },
+  "dependencies": {
+    "pycretro": "^0.0.1",
+    "romdev-platform-gba": "^0.11.0",
+    "romdev-maxmod": "0.1.0"
+  },
+  "optionalDependencies": {
+    "@kmamal/sdl": "^0.11.13"
+  }
+}
