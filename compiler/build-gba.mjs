@@ -10,7 +10,8 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { compile, formatDiagnostics } from "pycretro";
-import { alienAssetsHeader, mapStubHeader, mode7StubHeader } from "./asset-headers.mjs";
+import { alienAssetsHeader, mapStubHeader, mode7StubHeader, sheetAssetsHeader } from "./asset-headers.mjs";
+import { pngToSheet } from "./png-tiles.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SDK_DIR = path.resolve(__dirname, "..", "gba-sdk");
@@ -47,9 +48,22 @@ export async function buildGba(entryPy, outPath, opts = {}) {
   // per-build feature-flag header (every TU includes gba_api.h -> gba_config.h).
   // M0: no sound, no sheet asset - the runtime's built-in fallbacks apply.
   headers["gba_config.h"] = "#ifndef GBA_CONFIG_H\n#define GBA_CONFIG_H\n#endif\n";
-  // stub asset headers the runtime always includes (M0: no user assets ->
-  // built-in alien sprite fallback, empty map/mode7).
-  headers["gba_assets.h"] = alienAssetsHeader();
+  // Sheet asset: bake the images the program loads (pygame.image.load) into the
+  // sprite sheet, in cell order. Concatenate their tiles so gba_spr(cell, ...)
+  // indexes them. No images -> the built-in alien fallback.
+  const entryDir = path.dirname(path.resolve(entryPy));
+  if (res.images && res.images.length) {
+    // Bake the loaded PNGs into the sprite sheet (cell order = load order),
+    // using the same PNG->4bpp path (block-reordered for OBJ_1D) the runtime's
+    // gba_spr() reads. v1 supports a single sheet PNG that holds the cells; the
+    // first image's file IS the sheet (a strip of 16x16 frames), which covers
+    // the common load-one-spritesheet case.
+    const first = res.images[0];
+    const bytes = await readFile(path.join(entryDir, first.path));
+    headers["gba_assets.h"] = sheetAssetsHeader(bytes, first.path, "sheet");
+  } else {
+    headers["gba_assets.h"] = alienAssetsHeader();
+  }
   headers["gba_map_asset.h"] = mapStubHeader();
   headers["gba_mode7_asset.h"] = mode7StubHeader();
 
