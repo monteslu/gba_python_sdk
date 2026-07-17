@@ -1,4 +1,4 @@
-# gbapy cheatsheet (Game Boy Advance, ARM)
+# gbapython cheatsheet (Game Boy Advance, ARM)
 
 **Native resolution: 240 x 160** — `pygame.display.set_mode((240, 160))` must
 use exactly this. Draw and sprites cover the whole screen.

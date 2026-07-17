@@ -1,8 +1,8 @@
-# gbapy
+# gbapython
 
 Write **Game Boy Advance** games in a pygame-flavored **Python** that compiles
-to native ARM. Part of the pycretro console-Python family (with **mdpy** for
-Sega Genesis and **gtpy** for the GameTank).
+to native ARM. Part of the pycretro console-Python family (with **mdpython** for
+Sega Genesis and **gtpython** for the GameTank).
 
 **Native resolution: 240 × 160.** Colors are PICO-8-style indices 0–15
 (0 black, 1 dark blue, 7 white, 10 yellow, 14 pink). Numbers are 16.16 fixed
@@ -33,13 +33,13 @@ while running:
 ```
 
 ```sh
-gbapy build examples/hello/main.py -o hello.gba
-gbapy run   examples/hello/main.py     # opens an mGBA window
+gbapython build examples/hello/main.py -o hello.gba
+gbapython run   examples/hello/main.py     # opens an mGBA window
 ```
 
-That exact code produces this — `gbapy run` shows:
+That exact code produces this — `gbapython run` shows:
 
-![gbapy hello](docs/img/hello.png)
+![gbapython hello](docs/img/hello.png)
 *The hello example: shapes + text, drawn by the code above (examples/hello).*
 
 
@@ -76,7 +76,7 @@ package.
 ## Examples
 
 `examples/`: hello, player, move, sprite, twosprites, collide, comp, stars,
-music, font. Build any with `gbapy build examples/<name>/main.py`.
+music, font. Build any with `gbapython build examples/<name>/main.py`.
 
 See `docs/CHEATSHEET.md` for the full API and `DIFFERENCES.md` for how this
 differs from desktop Python/pygame.

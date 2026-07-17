@@ -1,4 +1,4 @@
-// build-gba.mjs - build a gbapy (Python) game to a .gba ROM.
+// build-gba.mjs - build a gbapython (Python) game to a .gba ROM.
 //
 // Pipeline: Python --(pycretro)--> GBA C, bundled with the gba_api.c runtime,
 // then compiled/linked to a .gba by the romdev GBA toolchain (arm-none-eabi-gcc

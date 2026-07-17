@@ -1,6 +1,6 @@
-# gbapy: differences from Python (and pygame)
+# gbapython: differences from Python (and pygame)
 
-gbapy compiles a **static subset** of Python to a real Game Boy Advance ROM.
+gbapython compiles a **static subset** of Python to a real Game Boy Advance ROM.
 Your code runs as native ARM, not on a Python interpreter, so some Python you
 know isn't available. Every unsupported feature is a compile error that tells
 you what to write instead. This page explains the why.
@@ -53,4 +53,4 @@ The honest parts of pygame map to GBA hardware: `pygame.draw.*` (the GBA has a
 bitmap mode), `image.load` + `blit` (hardware sprites), `Rect` + `colliderect`,
 `key.get_pressed`, `mixer` (music/sound). The parts that don't map to fixed
 hardware are refused: per-pixel Surface access, runtime Surface construction,
-per-pixel alpha, TrueType fonts. (Full surface lands as gbapy grows.)
+per-pixel alpha, TrueType fonts. (Full surface lands as gbapython grows.)
