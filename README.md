@@ -8,8 +8,6 @@ Sega Genesis and **gtpy** for the GameTank).
 (0 black, 1 dark blue, 7 white, 10 yellow, 14 pink). Numbers are 16.16 fixed
 point. Familiar, not compatible — see `DIFFERENCES.md`.
 
-![gbapy hello](docs/img/hello.png)
-
 ## Your first game
 
 ```python
@@ -22,15 +20,28 @@ clock = pygame.time.Clock()
 running = True
 while running:
     cls(1)                              # dark blue background
-    print("hello python", 92, 24, 14)   # pink text
-    circfill(120, 92, 44, 10)           # a big yellow circle
-    clock.tick(60)                       # the vblank wait — paces to 60 fps
+
+    print("hello python", 92, 24, 14)   # title, pink, near the top
+
+    # a smiley face, drawn entirely with shapes
+    circfill(120, 92, 44, 10)           # head: a big yellow circle
+    rectfill(104, 74, 112, 88, 0)       # left eye
+    rectfill(128, 74, 136, 88, 0)       # right eye
+    circfill(120, 106, 13, 0)           # mouth
+
+    clock.tick(60)
 ```
 
 ```sh
 gbapy build examples/hello/main.py -o hello.gba
 gbapy run   examples/hello/main.py     # opens an mGBA window
 ```
+
+That exact code produces this — `gbapy run` shows:
+
+![gbapy hello](docs/img/hello.png)
+*The hello example: shapes + text, drawn by the code above (examples/hello).*
+
 
 `npm install` brings the whole ARM gcc + libtonc WASM toolchain and the mGBA
 core — nothing else to install. The compiler front-end is the `pycretro`
